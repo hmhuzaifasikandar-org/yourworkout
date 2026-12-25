@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your workout</title>
+<meta name="description" content="Tell it your goal and your deadline. It tells you honestly whether they fit, then builds a home training plan and guides you through every session.">
+<meta property="og:title" content="Your workout">
+<meta property="og:description" content="An honest home training plan, built from your answers.">
+<meta name="theme-color" content="#b93a20" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#8f2b17" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Your workout"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<noscript><p style="padding:20px">This app needs JavaScript to build your plan.</p></noscript>
+<main id="onb" hidden></main>
+<main id="app" hidden>
+<section id="t-today">
+  <div class="track"><svg class="lanes" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="860" cy="980" r="560"/><circle cx="860" cy="980" r="640"/><circle cx="860" cy="980" r="720"/><circle cx="860" cy="980" r="800"/><circle cx="860" cy="980" r="880"/></svg><div class="wrap hero" id="hero"></div></div>
+  <div class="wrap grid"><div id="todayL"></div><div id="todayR"></div></div>
+</section>
+<section id="t-plan" hidden><div class="wrap top"><h1>Your plan</h1><div id="planbody"></div></div></section>
+<section id="t-progress" hidden>
+  <div class="track"><div class="wrap top"><h1>Your progress</h1><div class="season" id="season"></div></div></div>
+  <div class="wrap"><div id="progbody"></div>
+  <div class="grid"><section class="sec"><h2>Fitness test</h2><p id="testdue"></p>
+    <form id="test"><label class="field">Wall push-ups in a row<input type="number" id="pu" min="0" max="200" inputmode="numeric"></label><label class="field">Chair sit-to-stands in 30 seconds<input type="number" id="ss" min="0" max="100" inputmode="numeric"></label><label class="field">Longest comfortable walk, in minutes<input type="number" id="wm" min="0" max="300" inputmode="numeric"></label><p style="margin-top:14px"><button class="btn go" id="tsave">Save today's result</button></p></form></section>
+  <section class="sec"><h2>Test results</h2><div id="results"></div></section></div></div>
+</section>
+<section id="t-you" hidden><div class="wrap top" style="max-width:720px"><h1>You</h1><div id="youbody"></div></div></section>
+</main>
+<nav hidden aria-label="Main"><div>
+<button data-do="tab" data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>Today</button>
+<button data-do="tab" data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg>Plan</button>
+<button data-do="tab" data-v="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20V9"/></svg>Progress</button>
+<button data-do="tab" data-v="you"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>You</button>
+</div></nav>
+<div id="live" role="region" aria-label="Workout" hidden></div>
+<dialog id="dlg" aria-labelledby="dlgh"><div class="sheet" id="sheet"></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/js/rules.js"></script>
+<script src="/js/moves.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
