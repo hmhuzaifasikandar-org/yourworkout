@@ -239,7 +239,7 @@ function renderLive(speech){
     ${holding?clock:`<div class="step">${btn('reps','−','',hold?-5:-1).replace('type=','aria-label="Fewer" type=')}<div><span class="big" id="reps" aria-live="polite">${L.reps}</span><br>${hold?'seconds':'reps'}${/each/.test(x.rt)?' each side':''}</div>${btn('reps','+','',hold?5:1).replace('type=','aria-label="More" type=')}</div>`}
     ${l&&!holding?`<p style="text-align:center"><small>Last time: ${l.s.map(s=>+s[0]+u).join(', ')}${+l.s[0][1]?` with ${W(l.s[0][1])}`:''}</small></p>`:''}
     ${weighted&&!holding?`<div role="group" aria-label="Weight">${seg('kg',[['0','No weight'],[String(P().db),W(P().db)],...(FIG[x.c].db===1?[]:[[String(P().db*2),'2 × '+W(P().db)]])],String(L.kg))}</div>`:''}
-    ${hold?holding?btn('stophold','Stop and log','go xl'):btn('hold','Start the hold','go xl'):btn('set','Set done','go xl')}
+    ${hold?holding?btn('stophold','Stop and log','go xl'):btn('hold',x.c==='march'?'Start the timer':'Start the hold','go xl'):btn('set','Set done','go xl')}
     <div class="tools"><button type="button" data-do="easier">Make it easier</button><button type="button" data-do="skip">Skip move</button><button type="button" data-do="hurt">It hurts</button></div></div>`}
   $('live').innerHTML=h;paintFigures($('live'));$('live').querySelector('h2')?.focus({preventScroll:true});$('live').scrollTop=0;
   if(speech===undefined&&L.mode==='set')speech=sayset();if(speech)speak(speech);
@@ -363,7 +363,7 @@ effort:v=>{const[i,k]=live.last,d=live.items[i].done[k];d[2]=d[2]===v?'':v;keep(
 reps:v=>{live.reps=Math.max(0,Math.min(300,live.reps+ +v));$('reps').textContent=live.reps;keep()},
 kg:v=>{live.kg=+v;renderLive('')},
 set:()=>{if(Date.now()-guard<500)return;if(!live.reps)return A.skip();logSet(live.reps)},
-hold:()=>{live.mode='hold';live.h0=Date.now();setClock(live.reps);renderLive('Hold.')},
+hold:()=>{live.mode='hold';live.h0=Date.now();setClock(live.reps);renderLive(cur().c==='march'?'Go.':'Hold.')},
 stophold:()=>{if(Date.now()-guard<500)return;logSet(Math.max(1,Math.round((Date.now()-live.h0)/1000)))},
 easier:()=>{const x=cur(),M=MOVES[x.c];sheet('Make it easier',`<p>${esc(M.easy)}</p>${M.swap?`<div class="track">${figure(M.swap[2])}</div>${btn('swap','Swap to '+esc(M.swap[0].toLowerCase()),'go')}`:''}${btn('close','Keep this move')}`)},
 swap:()=>{remember();const x=cur(),s=MOVES[x.c].swap,y={n:s[0],rt:s[1],c:s[2],sets:x.sets-x.done.length,done:[]};dlg.close();if(x.done.length){x.sets=x.done.length;live.items.splice(++live.i,0,y)}else live.items[live.i]=y;live.mode='set';prep();renderLive()},
