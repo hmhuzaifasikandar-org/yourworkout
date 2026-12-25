@@ -202,7 +202,7 @@ const setClock=s=>{live.end=Date.now()+s*1000;live.left=null;beeped=0};
 const secs=()=>live.left??Math.max(0,Math.ceil((live.end-Date.now())/1000));
 const TIMED=['plank','plankf','march'],timed=x=>/seconds/.test(x.rt)&&TIMED.includes(x.c);
 const cur=()=>live.items[live.i];
-function prep(){const x=cur(),d=x.done[x.done.length-1];live.reps=d?d[0]:target(x.n,x.rt);const l=lastOf(x.n,live.date);live.kg=d?d[1]:l?+l.s[0][1]||0:(MOVES[x.c].load||0)*P().db}
+function prep(){const x=cur(),d=x.done[x.done.length-1];live.reps=d?timed(x)?Math.max(d[0],range(x.rt)[0]):d[0]:target(x.n,x.rt);const l=lastOf(x.n,live.date);live.kg=d?d[1]:l?+l.s[0][1]||0:(MOVES[x.c].load||0)*P().db}
 const remember=()=>{hist.push(JSON.stringify(live));if(hist.length>40)hist.shift()};
 function begin(gentle){
   const p=plan();if(p.e.p==='yes')return sheet('No strength today','<p>You marked worse pain today, so strength work waits. Rest, and get it checked if it continues.</p>'+btn('urgent','When to get urgent help'));
