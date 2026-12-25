@@ -15,6 +15,16 @@ test('contradictions are named', () => { assert.equal(level({ target: 95 }), 'mi
 test('muscle gain limits depend on experience', () => {
   const g = { goal: 'muscle', weight: 65, target: 69, weeks: 20 };
   assert.equal(level(g), 'ok'); assert.equal(level({ ...g, exp: 'regular' }), 'tight'); assert.equal(level({ ...g, weeks: 8 }), 'tight') });
+test('sex only changes the muscle-gain pace, and not saying uses the careful limit', () => {
+  const g = { goal: 'muscle', weight: 65, target: 70, weeks: 17 };
+  assert.equal(level({ ...g, sex: 'male' }), 'ok'); assert.equal(level({ ...g, sex: 'female' }), 'tight'); assert.equal(level({ ...g, sex: 'none' }), 'tight');
+  for (const goal of ['fat', 'fit']) assert.deepEqual(R.assess(P({ goal, sex: 'female' })), R.assess(P({ goal, sex: 'male' })));
+  assert.deepEqual(R.makePlan(P({ ...g, sex: 'female' })), R.makePlan(P({ ...g, sex: 'male' }))) });
+test('push-up answer sets the starting level', () => {
+  const at = (push, i, o = {}) => R.makePlan(P({ push, weeks: 26, mins: 45, ...o })).phases[i].A.find(r => /push-up|press/i.test(r));
+  assert.match(at('none', 0), /^Wall/); assert.match(at('few', 0), /^Incline/); assert.match(at('some', 0), /^Floor push-up\|2\|4/); assert.match(at('many', 0), /8–12/);
+  assert.doesNotMatch(at('none', 3), /floor$|\|floor\|/); assert.match(at('many', 0, { pain: ['shoulder'] }), /^Wall/);
+  assert.deepEqual(R.makePlan(P({ push: 'unsure' })), R.makePlan(P({}))) });
 test('beginners are stopped from doing too much', () => assert.equal(level({ days: 6, mins: 60 }), 'tight'));
 test('experienced people are told when it is too little', () => assert.equal(level({ exp: 'regular', days: 2, mins: 20 }), 'easy'));
 test('medical stops', () => { assert.equal(level({ pregnant: true }), 'stop'); assert.equal(level({ warning: true }), 'stop'); assert.equal(level({ warning: true, doctorOk: true }), 'ok'); assert.equal(level({ age: 11 }), 'stop') });
@@ -23,8 +33,8 @@ test('no weight talk for under-18s or past eating problems', () => {
 
 test('every fix button leads somewhere no worse, and repeated fixing always ends in a startable plan', () => {
   const order = ['stop', 'unsafe', 'mismatch', 'tight', 'easy', 'ok']; let n = 0;
-  for (const goal of ['fat', 'muscle', 'fit']) for (const height of [150, 170, 195]) for (const weight of [42, 60, 90, 150]) for (const target of [38, 55, 70, 100, 160]) for (const weeks of [4, 12, 39, 104]) for (const exp of ['new', 'some', 'regular']) for (const [days, mins] of [[1, 15], [2, 20], [3, 45], [6, 60]]) {
-    let p = P({ goal, height, weight, target, weeks, exp, days, mins }), v = R.assess(p), hops = 0;
+  for (const goal of ['fat', 'muscle', 'fit']) for (const height of [150, 170, 195]) for (const weight of [42, 60, 90, 150]) for (const target of [38, 55, 70, 100, 160]) for (const weeks of [4, 12, 39, 104]) for (const sex of ['male', 'none']) for (const exp of ['new', 'some', 'regular']) for (const [days, mins] of [[1, 15], [2, 20], [3, 45], [6, 60]]) {
+    let p = P({ goal, height, weight, target, weeks, exp, days, mins, sex }), v = R.assess(p), hops = 0;
     while (!v.canStart) {
       const fix = v.findings.flatMap(f => f.fixes); assert.ok(fix.length, 'no way out: ' + JSON.stringify(p));
       p = { ...p, ...fix[0][1] }; v = R.assess(p); assert.ok(++hops < 8, 'loops: ' + JSON.stringify(p));
@@ -32,8 +42,8 @@ test('every fix button leads somewhere no worse, and repeated fixing always ends
   } assert.ok(n > 1000) });
 
 test('plans: complete, in time, varied and safe for sore areas', () => {
-  for (const goal of ['fat', 'muscle', 'fit']) for (const weeks of [4, 8, 12, 26, 52, 104]) for (const exp of ['new', 'some', 'regular']) for (const days of [1, 2, 3, 4, 6]) for (const mins of [15, 20, 30, 45, 60]) for (const db of [0, 7]) for (const pain of [[], ['back'], ['shoulder'], ['knee'], ['back', 'shoulder', 'knee']]) {
-    const p = P({ goal, weeks, exp, days, mins, db, pain }), plan = R.makePlan(p), tag = JSON.stringify({ goal, weeks, exp, days, mins, db, pain });
+  for (const goal of ['fat', 'muscle', 'fit']) for (const weeks of [4, 8, 12, 26, 52, 104]) for (const exp of ['new', 'some', 'regular']) for (const days of [1, 2, 3, 4, 6]) for (const mins of [15, 20, 30, 45, 60]) for (const db of [0, 7]) for (const push of ['none', 'few', 'some', 'many', 'unsure']) for (const pain of [[], ['back'], ['shoulder'], ['knee'], ['back', 'shoulder', 'knee']]) {
+    const p = P({ goal, weeks, exp, days, mins, db, pain, push }), plan = R.makePlan(p), tag = JSON.stringify({ goal, weeks, exp, days, mins, db, pain, push });
     assert.equal(plan.phases[0].from, 1); assert.equal(plan.phases.at(-1).to, plan.weeks);
     plan.phases.forEach((ph, i) => { assert.ok(ph.to >= ph.from, tag); if (i) assert.equal(ph.from, plan.phases[i - 1].to + 1);
       for (const k of 'AB') { const rows = ph[k].map(r => { const [name, sets, reps, cue] = r.split('|'); return { name, sets: +sets, reps, cue } });

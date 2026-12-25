@@ -32,7 +32,8 @@ npm test
 ## The limits it uses
 
 - Fat loss: at most 1% of body weight or 1 kg a week, whichever is less. Common public-health advice is about 0.5–1 kg a week.
-- Muscle gain: at most 0.5% of body weight a week for beginners and less with experience, in line with [Iraki et al. 2019](https://pubmed.ncbi.nlm.nih.gov/31247944/).
+- Muscle gain: at most 0.5% of body weight a week for beginners and less with experience, in line with [Iraki et al. 2019](https://pubmed.ncbi.nlm.nih.gov/31247944/). For women, and anyone who prefers not to say, the limit is 30% lower. That factor is a judgement, not a published figure. Sex is asked only for a muscle goal and changes nothing else.
+- Push-ups: the number someone can do now sets where pushing moves start.
 - No goal below a body mass index of 18.5. No weight goals for under-18s or people who have struggled with eating.
 - No plan is given for pregnancy, or for warning signs a doctor has not cleared.
 

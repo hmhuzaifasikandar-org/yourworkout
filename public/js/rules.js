@@ -11,12 +11,14 @@ const span = w => w >= 52 && w % 52 === 0 ? (w === 52 ? 'a year' : w / 52 + ' ye
 const weightAllowed = p => p.age >= 18 && !p.eating && !p.pregnant;
 const wantsWeight = p => p.goal !== 'fit' && weightAllowed(p) && !!p.target;
 
+const careful = sex => sex === 'female' || sex === 'none';
 const PACE = {
   lossMax: kg => Math.min(1, kg * 0.01),        // about 0.5–1 kg a week is the usual public-health advice
   lossGood: kg => Math.min(0.75, kg * 0.0075),
   lossSlow: kg => kg * 0.002,
-  gainMax: (kg, exp) => kg * { new: 0.005, some: 0.0035, regular: 0.002 }[exp],
-  gainGood: (kg, exp) => kg * { new: 0.0035, some: 0.0025, regular: 0.0015 }[exp],
+  // Women usually add fewer kilos of muscle, so they, and anyone who prefers not to say, get the lower limit.
+  gainMax: (kg, exp, sex) => kg * { new: 0.005, some: 0.0035, regular: 0.002 }[exp] * (careful(sex) ? 0.7 : 1),
+  gainGood: (kg, exp, sex) => kg * { new: 0.0035, some: 0.0025, regular: 0.0015 }[exp] * (careful(sex) ? 0.7 : 1),
   gainSlow: (kg, exp) => kg * { new: 0.001, some: 0.0008, regular: 0.0005 }[exp]};
 
 const ORDER = ['stop', 'unsafe', 'mismatch', 'tight', 'easy', 'ok'];
@@ -58,7 +60,7 @@ function assess(p) {
       if (t <= w) add('mismatch', `You want to build muscle, but your goal weight (${say(t)}) is not above your weight now (${say(w)}).`, [['Lose fat instead', { goal: 'fat' }], ['Build muscle, no weight goal', { target: null }]]);
       else if (t > top) add('mismatch', `${say(t)} is above the healthy range for your height, and that much gain would mostly be fat, not muscle.`, [...(half(top) > w + 1 ? [[`Aim for ${say(half(top) - 0.5)}`, { target: half(top) - 0.5 }]] : []), ['Build muscle, no weight goal', { target: null }]]);
       else {
-        const pace = (t - w) / n, max = PACE.gainMax(w, p.exp), good = PACE.gainGood(w, p.exp), need = Math.ceil((t - w) / good);
+        const pace = (t - w) / n, max = PACE.gainMax(w, p.exp, p.sex), good = PACE.gainGood(w, p.exp, p.sex), need = Math.ceil((t - w) / good);
         if (pace > max) {
           const near = half(w + good * n);
           add('tight', `Gaining ${say(t - w)} in ${span(n)} is faster than your body can build muscle, so much of it would be fat. A good pace for you takes about ${span(need)}.`,
@@ -105,6 +107,17 @@ calf: [both('Calf raise|2|10–12|calf'), both('Calf raise|3|12–15|calf'), bot
 arms: [['Seated curl|2|8–12|curl', ''], ['Seated curl|2|8–12|curl', ''], ['Seated curl|3|8–12|curl', ''], ['Seated curl, slow|3|8–12|curl', '']],
 cardio: [both('High-knee march|2|20–30 seconds|march'), both('High-knee march|3|30–40 seconds|march'), both('High-knee march, faster|3|40–50 seconds|march'), both('High-knee march, faster|4|40–60 seconds|march')]};
 
+// The push-up answer sets where pushing moves start, instead of guessing. 'unsure' uses the slots above.
+const PUSH = {
+none: { push: [both('Wall push-up|2|6–10|wall'), both('Incline push-up|3|5–10|incline'), ['Floor press|3|8–12|press', 'Incline push-up|3|8–12|incline'], both('Low incline push-up|3|6–12|incline')],
+  push2: [both('Wall push-up, 3 seconds down|2|6–8|wall'), both('Wall push-up, slow|2|8–12|wall'), ['Seated shoulder press|3|6–10|shoulder', 'Wall push-up, 3 seconds down|3|10–15|wall'], ['Seated shoulder press, slow|3|8–12|shoulder', 'Wall push-up, 3 seconds down|3|12–20|wall']] },
+few: { push: [both('Incline push-up|2|6–10|incline'), both('Low incline push-up|3|6–12|incline'), ['Floor press|3|8–12|press', 'Low incline push-up, slow|3|8–12|incline'], both('Floor push-up|3|3–8|floor')],
+  push2: [both('Wall push-up, 3 seconds down|2|8–12|wall'), both('Wall push-up, 3 seconds down|3|10–15|wall'), ['Seated shoulder press|3|6–10|shoulder', 'Wall push-up, 3 seconds down|3|12–20|wall'], ['Seated shoulder press, slow|3|8–12|shoulder', 'Incline push-up, 3 seconds down|3|8–12|incline']] },
+some: { push: [both('Floor push-up|2|4–8|floor'), both('Floor push-up|3|5–10|floor'), both('Floor push-up|3|8–12|floor'), both('Floor push-up, 3 seconds down|3|6–12|floor')],
+  push2: [both('Incline push-up, slow|2|8–12|incline'), both('Incline push-up, 3 seconds down|3|8–12|incline'), ['Seated shoulder press|3|6–10|shoulder', 'Low incline push-up, 3 seconds down|3|8–15|incline'], ['Seated shoulder press, slow|3|8–12|shoulder', 'Low incline push-up, 3 seconds down|3|10–15|incline']] },
+many: { push: [both('Floor push-up|2|8–12|floor'), both('Floor push-up|3|10–15|floor'), both('Floor push-up, 3 seconds down|3|8–12|floor'), both('Floor push-up, pause at the bottom|3|8–15|floor')],
+  push2: [both('Incline push-up, 3 seconds down|2|10–15|incline'), both('Low incline push-up, 3 seconds down|3|10–15|incline'), ['Seated shoulder press|3|8–12|shoulder', 'Low incline push-up, 3 seconds down|3|12–20|incline'], ['Seated shoulder press, slow|3|8–12|shoulder', 'Low incline push-up, 3 seconds down|3|12–20|incline']] }};
+
 // Until a sore area is cleared: move -> gentler row ('' = leave it out).
 const DEADBUG = 'Dead bug|2|5–6 each side|dead', SQUEEZE = 'Shoulder-blade squeeze|2|10–12|squeeze', WALL = 'Wall push-up, slow|2|8–10|wall', SIT = 'Chair sit-to-stand|3|8–10|sit', CALF = 'Calf raise|2|12–15|calf';
 const SWAP = {
@@ -133,7 +146,7 @@ function makePlan(p) {
     const session = k => {
       let rows = [];
       for (const slot of order[k]) {
-        let raw = SLOTS[slot][i][kit], was = '';
+        let raw = ((PUSH[p.push] || SLOTS)[slot] || SLOTS[slot])[i][kit], was = '';
         for (let hop = 0; hop < 3 && raw; hop++) { // a stand-in must itself suit every sore area
           const cue = raw.split('|')[3], area = areas.find(a => SWAP[a][cue] !== undefined);
           if (!area) break;

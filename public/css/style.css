@@ -162,6 +162,7 @@ dialog::backdrop{background:#1d1411a8}
 a{color:inherit}
 @media(min-width:680px){.ohead.split{display:grid}.goals{max-width:520px}}
 [tabindex="-1"]:focus-visible{outline:none}
-.segw.weeks,.segw.units{grid-template-columns:repeat(3,1fr)}
+.segw.weeks,.segw.units,.segw.push,.segw.sex{grid-template-columns:repeat(3,1fr)}
 .ofoot .clear{width:100%}
 .chart{max-width:600px}
+.grp>small{display:block;margin-top:8px}
