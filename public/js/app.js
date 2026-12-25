@@ -15,7 +15,7 @@ const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 // {v,profile,first,days:{date:{s,w,f,p,kg,pu,ss,wm,x}},settings,adjust,draft}
 const KEY='yourworkout';let store={v:1,days:{},settings:{}},saveErr=false,docs={},PLAN=null,PHASES=[];
 const num=(v,lo,hi,d)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d},one=(v,list,d)=>list.includes(v)?v:d,isDate=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&iso(parse(d))===d;
-function cleanProfile(p){if(!p||typeof p!=='object')return null;const o={goal:one(p.goal,['fat','muscle','fit'],'fit'),unit:one(p.unit,['kg','lb'],'kg'),age:num(p.age,5,100,30),height:num(p.height,100,240,170),weight:num(p.weight,25,350,70),target:p.target?num(p.target,25,350,null):null,weeks:Math.round(num(p.weeks,2,156,12)),exp:one(p.exp,['new','some','regular'],'new'),days:Math.round(num(p.days,1,6,3)),mins:num(p.mins,15,60,30),db:num(p.db,0,60,0),ramadan:!!p.ramadan,pain:(Array.isArray(p.pain)?p.pain:[]).filter(a=>['back','shoulder','knee'].includes(a)),cleared:!!p.cleared,warning:!!p.warning,doctorOk:!!p.doctorOk,pregnant:!!p.pregnant,eating:!!p.eating,sleep:num(p.sleep,3,10,7)};
+function cleanProfile(p){if(!p||typeof p!=='object')return null;const o={goal:one(p.goal,['fat','muscle','fit'],'fit'),unit:one(p.unit,['kg','lb'],'kg'),hu:one(p.hu,['ft','cm'],'ft'),age:num(p.age,5,100,30),height:num(p.height,100,240,170),weight:num(p.weight,25,350,70),target:p.target?num(p.target,25,350,null):null,weeks:Math.round(num(p.weeks,2,156,12)),exp:one(p.exp,['new','some','regular'],'new'),days:Math.round(num(p.days,1,6,3)),mins:num(p.mins,15,60,30),db:num(p.db,0,60,0),ramadan:!!p.ramadan,pain:(Array.isArray(p.pain)?p.pain:[]).filter(a=>['back','shoulder','knee'].includes(a)),cleared:!!p.cleared,warning:!!p.warning,doctorOk:!!p.doctorOk,pregnant:!!p.pregnant,eating:!!p.eating,sleep:num(p.sleep,3,10,7)};
   o.start=isDate(p.start||'')?p.start:today();o.from=isDate(p.from||'')?p.from:o.start;return o}
 function cleanDays(ds){const out={};for(const d in ds||{}){const e=ds[d];if(!isDate(d)||!e||typeof e!=='object')continue;const o={};
   for(const[k,l]of[['s',['A','B','none']],['w',['yes','no']],['f',['g','a','r']],['p',['yes','no']]])if(l.includes(e[k]))o[k]=e[k];
@@ -271,7 +271,7 @@ function summaryView(L){const e=docs[L.date],x=e.x,n=dates().filter(d=>inPlan(d)
 
 
 // ---------- onboarding ----------
-const DEF={goal:'',unit:'kg',age:'',height:'',weight:'',target:'',weeks:12,exp:'new',days:3,mins:30,hasdb:false,db:'',ramadan:false,pain:[],cleared:false,warning:false,doctorOk:false,pregnant:false,eating:false,sleep:7};
+const DEF={goal:'',unit:'kg',hu:'ft',ft:'',inch:'',age:'',height:'',weight:'',target:'',weeks:12,exp:'new',days:3,mins:30,hasdb:false,db:'',ramadan:false,pain:[],cleared:false,warning:false,doctorOk:false,pregnant:false,eating:false,sleep:7};
 let a={...DEF},step=0,redoing=false,err='';
 const STEPS=()=>['hello','goal','body','health',...(a.goal!=='fit'&&+a.age>=18&&!a.eating&&!a.pregnant?['target']:['time']),'training','kit','verdict'];
 const ONBSTEP=()=>STEPS()[step];
@@ -279,12 +279,12 @@ const pick=(k,list)=>`<div class="pick" role="group">${list.map(([v,l,s])=>`<but
 const segs=(k,list)=>`<div class="seg segw ${k}" role="group">${list.map(([v,l])=>`<button type="button" data-do="pick" data-v="${k}:${v}" aria-pressed="${String(a[k])===String(v)}">${l}</button>`).join('')}</div>`;
 const tickb=(k,l,v='')=>`<label class="tick"><span>${l}</span><input type="checkbox" id="o-${k}${v}" data-tick="${k}" ${v?`value="${v}"`:''} ${v?a.pain.includes(v)?'checked':'':a[k]?'checked':''}></label>`;
 const inp=(k,l,extra='')=>`<label class="field">${l}<input type="number" id="o-${k}" data-in="${k}" value="${esc(a[k])}" inputmode="decimal" ${extra}></label>`;
-const profileOf=()=>cleanProfile({...a,db:a.hasdb?fromUnit(+a.db||0,a.unit):0,weight:fromUnit(+a.weight,a.unit),target:STEPS().includes('target')&&a.target!==''?fromUnit(+a.target,a.unit):null,height:a.unit==='lb'?(+a.ft*12+(+a.inch||0))*2.54:+a.height,start:a.start,from:a.from});
+const profileOf=()=>cleanProfile({...a,db:a.hasdb?fromUnit(+a.db||0,a.unit):0,weight:fromUnit(+a.weight,a.unit),target:STEPS().includes('target')&&a.target!==''?fromUnit(+a.target,a.unit):null,height:a.hu==='ft'?(+a.ft*12+(+a.inch||0))*2.54:+a.height,start:a.start,from:a.from});
 const weekOpts=[[8,'8 weeks'],[12,'12 weeks'],[16,'16 weeks'],[26,'6 months'],[39,'9 months'],[52,'1 year']];
 const VIEW={
 hello:()=>[`A plan that tells you the truth`,`Say what you want and by when. I’ll tell you if it is realistic, then build your home training plan and guide every session.`,`<ul class="txt" style="margin:0"><li>About two minutes of questions.</li><li>No account. Your answers stay on this device.</li><li>No equipment needed.</li></ul>`,'Build my plan'],
 goal:()=>['What do you want most?','Pick one. You can change it later.',pick('goal',[['fat','Lose fat','Get leaner and keep your muscle'],['muscle','Build muscle','Get stronger and bigger'],['fit','Get fitter','More energy and strength, no weight goal']])],
-body:()=>['About your body','This sets a safe pace for you.',`<div class="grp"><p>Units</p>${segs('unit',[['kg','kg and cm'],['lb','lb and feet']])}</div>${inp('age','Age','min="5" max="100"')}${a.unit==='lb'?`<div class="two">${inp('ft','Height, feet','min="3" max="7"')}${inp('inch','Inches','min="0" max="11"')}</div>`:inp('height','Height, in cm','min="100" max="240"')}${inp('weight','Weight now, in '+a.unit,'min="25" max="800" step="0.1"')}`],
+body:()=>['About your body','This sets a safe pace for you.',`<div class="grp"><p>Units</p><div class="seg segw units" role="group">${[['kg-ft','kg and feet'],['kg-cm','kg and cm'],['lb-ft','lb and feet']].map(([v,l])=>`<button type="button" data-do="pick" data-v="units:${v}" aria-pressed="${a.unit+'-'+a.hu===v}">${l}</button>`).join('')}</div></div>${inp('age','Age','min="5" max="100"')}${a.hu==='ft'?`<div class="two">${inp('ft','Height, feet','min="3" max="7"')}${inp('inch','Inches','min="0" max="11"')}</div>`:inp('height','Height, in cm','min="100" max="240"')}${inp('weight','Weight now, in '+a.unit,'min="25" max="800" step="0.1"')}`],
 health:()=>['Your health','Answer honestly. It changes the plan, and it stays on this device.',`<div class="grp"><p>Do any of these hurt when you move?</p><div class="pick">${tickb('pain','Back','back')}${tickb('pain','Shoulder','shoulder')}${tickb('pain','Knee','knee')}</div></div>
   ${a.pain.length?`<div class="grp"><p>Has a professional looked at it?</p><div class="pick">${tickb('cleared','A doctor or physiotherapist cleared me to train it')}</div></div>`:''}
   <div class="grp"><p>Do any of these apply?</p><div class="pick">${tickb('warning','<span>Heart condition, chest pain, fainting, or a doctor told me to limit exercise</span>')}${a.warning?tickb('doctorOk','A doctor has since told me exercise is safe'):''}${tickb('pregnant','I am pregnant or gave birth in the last 3 months')}${tickb('eating','I have struggled with an eating disorder or my relationship with food')}</div></div>
@@ -296,7 +296,7 @@ kit:()=>['What do you have?','A chair, a wall and a sturdy counter are enough.',
 const timePick=()=>`<div class="grp"><p>Time</p>${segs('weeks',weekOpts.concat(weekOpts.some(o=>o[0]===+a.weeks)?[]:[[a.weeks,a.weeks+' weeks']]))}</div><label class="field">Or pick a date<input type="date" id="o-by" data-by min="${add(today(),14)}" max="${add(today(),1092)}" value="${add(today(),a.weeks*7)}"></label>`;
 function check(){const s=ONBSTEP(),n=(k,lo,hi)=>a[k]!==''&&+a[k]>=lo&&+a[k]<=hi;
   if(s==='goal'&&!a.goal)return'Pick a goal to go on.';
-  if(s==='body'){if(!n('age',5,100))return'Enter your age.';if(a.unit==='lb'?!n('ft',3,7)||+(a.inch||0)>11||+(a.inch||0)<0:!n('height',100,240))return'Check your height.';const w=fromUnit(+a.weight,a.unit);if(!(w>=25&&w<=350))return'Check your weight.'}
+  if(s==='body'){if(!n('age',5,100))return'Enter your age.';if(a.hu==='ft'?!n('ft',3,7)||+(a.inch||0)>11||+(a.inch||0)<0:!n('height',100,240))return'Check your height.';const w=fromUnit(+a.weight,a.unit);if(!(w>=25&&w<=350))return'Check your weight.'}
   if(s==='target'&&a.target!==''){const w=fromUnit(+a.target,a.unit);if(!(w>=25&&w<=350))return'Check your goal weight.'}
   if(s==='kit'&&a.hasdb){const w=fromUnit(+a.db,a.unit);if(!(w>=.5&&w<=60))return'Enter the weight of one dumbbell.'}
   return''}
@@ -321,18 +321,21 @@ function verdict(focus){
 function openOnb(redo){
   redoing=!!redo&&!!P();err='';
   if(redoing){const p=P(),kg=dates().filter(d=>docs[d].kg!==undefined&&d>=p.from).map(d=>docs[d].kg).pop()||p.weight,ins=Math.round(p.height/2.54);a={...DEF,...p,weight:toUnit(kg),target:p.target?toUnit(p.target):'',hasdb:p.db>0,db:p.db?toUnit(p.db):'',ft:Math.floor(ins/12),inch:ins%12,height:Math.round(p.height),sleep:Math.round(p.sleep)};step=1}
-  else if(store.draft?.a){a={...DEF,...store.draft.a};if(!Array.isArray(a.pain))a.pain=[];step=Math.max(0,Math.min(7,+store.draft.step||0))}else{a={...DEF,pain:[],unit:/^en-US$/.test(navigator.language)?'lb':'kg'};step=0}
+  else if(store.draft?.a){a={...DEF,...store.draft.a};if(!store.draft.a.hu)a.hu=a.unit==='lb'?'ft':'cm';if(!Array.isArray(a.pain))a.pain=[];step=Math.max(0,Math.min(7,+store.draft.step||0))}else{a={...DEF,pain:[]};step=0}
   $('app').hidden=true;document.querySelector('nav').hidden=true;$('onb').hidden=false;drawOnb();
 }
-$('onb').addEventListener('input',e=>{const n=e.target;if(n.dataset.in){a[n.dataset.in]=n.value;store.draft={a,step};save()}if('by'in n.dataset&&isDate(n.value)){a.weeks=Math.max(2,Math.min(156,Math.round(diff(today(),n.value)/7)));document.querySelectorAll('#onb [data-v^="weeks:"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='weeks:'+a.weeks))}});
+$('onb').addEventListener('input',e=>{const n=e.target;if(n.dataset.in){a[n.dataset.in]=n.value;err='';$('oerr').textContent='';store.draft={a,step};save()}if('by'in n.dataset&&isDate(n.value)){a.weeks=Math.max(2,Math.min(156,Math.round(diff(today(),n.value)/7)));document.querySelectorAll('#onb [data-v^="weeks:"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='weeks:'+a.weeks))}});
 $('onb').addEventListener('change',e=>{const n=e.target,k=n.dataset.tick;if(!k)return;if(k==='pain')a.pain=n.checked?[...a.pain,n.value]:a.pain.filter(x=>x!==n.value);else a[k]=n.checked;if(!a.pain.length)a.cleared=false;if(!a.warning)a.doctorOk=false;const y=scrollY,id=n.id;drawOnb(false);scrollTo(0,y);$(id)?.focus({preventScroll:true})});
 $('onb').addEventListener('submit',e=>{e.preventDefault();ONB.onext()});
 const ONB={
 onext:()=>{err=check();if(err){$('oerr').textContent=err;$('oerr').scrollIntoView({block:'center'});return}step++;drawOnb()},
 oback:()=>{err='';if(step>(redoing?1:0)){step--;drawOnb()}else if(redoing){delete store.draft;save();openApp()}},
 oedit:()=>{const v=Rules.assess(profileOf()).level,s=STEPS();step=v==='stop'?s.indexOf('health'):Math.max(1,s.findIndex(x=>x==='target'||x==='time'));drawOnb()},
-pick:v=>{const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1),y=scrollY;if(k==='unit'&&x!==a.unit){for(const q of['weight','target','db'])if(a[q]!=='')a[q]=x==='lb'?toUnit(+a[q],'lb'):Math.round(+a[q]/2.20462*10)/10;if(x==='lb'&&a.height){const n=Math.round(a.height/2.54);a.ft=Math.floor(n/12);a.inch=n%12}else if(a.ft)a.height=Math.round((+a.ft*12+(+a.inch||0))*2.54)}
-  a[k]=['days','mins','weeks','sleep'].includes(k)?+x:x;err='';drawOnb(false);scrollTo(0,y);[...$('onb').querySelectorAll('[data-do=pick]')].find(b=>b.dataset.v===v)?.focus({preventScroll:true})},
+pick:v=>{const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1),y=scrollY;if(k==='units'){const[u,hu]=x.split('-');
+    if(u!==a.unit)for(const q of['weight','target','db'])if(a[q]!=='')a[q]=u==='lb'?toUnit(+a[q],'lb'):Math.round(+a[q]/2.20462*10)/10;
+    if(hu!==a.hu){if(hu==='ft'&&a.height){const n=Math.round(a.height/2.54);a.ft=Math.floor(n/12);a.inch=n%12}else if(hu==='cm'&&a.ft)a.height=Math.round((+a.ft*12+(+a.inch||0))*2.54)}
+    a.unit=u;a.hu=hu}
+  else a[k]=['days','mins','weeks','sleep'].includes(k)?+x:x;err='';drawOnb(false);scrollTo(0,y);[...$('onb').querySelectorAll('[data-do=pick]')].find(b=>b.dataset.v===v)?.focus({preventScroll:true})},
 ofix:v=>{const[i,j]=v.split(':'),f=Rules.assess(profileOf()).findings[i].fixes[j][1];for(const k in f)a[k]=k==='target'?f[k]===null?'':toUnit(f[k],a.unit):f[k];step=STEPS().length-1;drawOnb();toast('Updated. Checked again.')},
 ogo:v=>{const p=profileOf(),t=today();if(!Rules.assess(p).canStart)return;const old=P();
   if(v==='keep'){p.start=old.start;p.from=old.from;p.weight=old.weight}else{p.start=v==='monday'&&monday(t)!==t?add(monday(t),7):t;p.from=p.start;store.adjust=undefined;if(live){live=null;ls('live',null)}}
